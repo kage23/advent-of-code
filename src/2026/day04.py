@@ -2,7 +2,7 @@ def main():
     with open("./inputs/day04.txt") as file:
         lines = file.readlines()
     part_1(lines)
-    # part_2(lines)
+    part_2(lines)
 
 
 def part_1(lines):
@@ -14,7 +14,26 @@ def part_1(lines):
 
 def part_2(lines):
     line = "".join(map(lambda l: l.strip(), lines))
-    print("part 2:", parse_line(line))
+    for i in range(1, len(line) + 1):
+        line_copy = f"{line}"
+        chunks = []
+        while len(line_copy) > i:
+            chunk, line_copy = line_copy[:i], line_copy[i:]
+            chunks.append(chunk)
+        chunks.append(line_copy)
+
+        if do_they_all_match(chunks):
+            break
+
+    # 19997 is too high
+    print("part 2:", i)
+
+
+def do_they_all_match(chunks):
+    for i, chunk in enumerate(chunks):
+        if i > 0 and not check_match(chunk, chunks[i - 1]):
+            return False
+    return True
 
 
 def parse_line(_line):
