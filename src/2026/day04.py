@@ -56,16 +56,9 @@ def parse_line(_line):
     return 0
 
 
-def check_match(str1: str, str2: str) -> bool:
-    if len(str1) >= len(str2):
-        word1 = str1
-        word2 = str2
-    else:
-        word1 = str2
-        word2 = str1
-
-    for i, char1 in enumerate(word1):
-        char2 = word2[i % len(word2)]
+def check_match(chunk: str, pattern: str) -> bool:
+    for i, char1 in enumerate(chunk):
+        char2 = pattern[i % len(pattern)]
         if char1 != char2 and char1 != '?' and char2 != '?':
             return False
     return True
