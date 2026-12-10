@@ -2,7 +2,7 @@ from utils import get_neighbors
 
 
 def main():
-  with open("src/2024/inputs/day12.txt") as file:
+  with open("./inputs/day12.txt") as file:
     field = file.read().splitlines()
     print(f"the total cost of fencing is ${part_1(field)}")
     print(f"the total cost of discount fencing is ${part_2(field)}")
