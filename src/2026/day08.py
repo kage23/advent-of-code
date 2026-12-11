@@ -1,3 +1,6 @@
+import math
+
+
 def generate_extended_seed(seed, length):
     extended_seed = seed
     n = 1
@@ -8,6 +11,30 @@ def generate_extended_seed(seed, length):
         n += 1
 
     return extended_seed
+
+
+def get_summation(n):
+    return n * (n + 1) // 2
+
+
+def get_char_at_position(seed, position):
+    if position < len(seed):
+        return seed[position]
+    algo_step = which_algo_step(seed, position)
+    prev_summation = get_summation(algo_step - 1)
+    x = position - len(seed) - prev_summation
+    reference_position = ((2 * algo_step) - x - 2)  # + len(seed)
+    return get_char_at_position(seed, reference_position)
+
+
+def which_algo_step(seed, position):
+    algo_position = position - len(seed)
+    f = int(math.sqrt(algo_position * 2))
+    f_summation = get_summation(f)
+    if f_summation + len(seed) > position:
+        return f
+    else:
+        return f + 1
 
 
 def part_1(lines):
@@ -24,6 +51,15 @@ def part_2(lines):
     p_start = int(lines[1].split(": ")[1])
     p_length = int(lines[2].split(": ")[1])
 
+    p_start += 100000000000000
+
+    password = ''
+
+    for i in range(p_start - 1, p_start + p_length - 1):
+        password += get_char_at_position(seed, i)
+
+    print("part 2:", password)
+
     # for each given character (so starting at seed[59] for the sample input part 1)
     # seed[n] = ...
     # figure out which step (S) of the algorithm this happened in:
@@ -38,10 +74,10 @@ def part_2(lines):
 
 
 def main():
-    with open("./inputs/day08-sample.txt") as file:
+    with open("./inputs/day08.txt") as file:
         lines = list(map(str.strip, file.readlines()))
     part_1(lines)
-    # part_2(lines)
+    part_2(lines)
 
 
 if __name__ == "__main__":

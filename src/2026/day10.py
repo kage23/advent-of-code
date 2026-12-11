@@ -3,7 +3,7 @@ from math import inf
 import re
 
 from py_utils.AStar import AStar
-from py_utils.utils import get_neighbors, diagonal_distance
+from py_utils.utils import get_neighbors, manhattan_distance
 
 
 def find_symbol(s, region):
@@ -19,7 +19,7 @@ def find_closest_shelter(robot, shelters):
     shelter = None
     distance = inf
     for s in shelters:
-        d = diagonal_distance(robot, s)
+        d = manhattan_distance(robot, s)
         if d < distance:
             distance = d
             shelter = s
@@ -36,7 +36,7 @@ def get_robot_score(robot, region):
     shelter, _ = find_closest_shelter(robot, shelters)
     distance, _ = AStar(
         lambda _, __: 1,
-        lambda x: diagonal_distance(x, shelter),
+        lambda x: manhattan_distance(x, shelter),
         lambda x: get_available_neighbors(x, region),
         lambda x: x in shelters,
     ).find_path(robot)
@@ -63,7 +63,7 @@ def region_score_part_2(region):
         distances_to_shelters = []
         for robot in h_robots:
             shelter, _ = find_closest_shelter(robot, shelters)
-            distances_to_shelters.append(diagonal_distance(robot, shelter))
+            distances_to_shelters.append(manhattan_distance(robot, shelter))
         return sorted(distances_to_shelters)[0]
 
     def get_neighbor_nodes(rs):
@@ -74,13 +74,12 @@ def region_score_part_2(region):
             next_robots = []
             for robot in gnn_robots:
                 next = (robot[0] + direction[0], robot[1] + direction[1])
-                next_robots.append(next if region[next[0]][next[1]] in ['.', 'S'] else robot)
+                next_robots.append(next if region[next[0]][next[1]] in ['.', 'S', '@'] else robot)
             neighbor_nodes.append(next_robots)
         return list(map(str, neighbor_nodes))
 
     def is_end(rs):
         is_end_robots = get_robots_from_rs(rs)
-        print(rs)
         return all(robot in shelters for robot in is_end_robots)
 
     distance, _ = AStar(
@@ -100,11 +99,12 @@ def part_1(regions):
 
 def part_2(regions):
     region_scores = [region_score_part_2(region) for region in regions]
+    print(region_scores)
     print("part 2:", reduce(lambda x, y: x * y, region_scores))
 
 
 def main():
-    with open("./inputs/day10-sample.txt") as file:
+    with open("./inputs/day10.txt") as file:
         lines = list(map(str.strip, file.readlines()))
 
     regions = []
